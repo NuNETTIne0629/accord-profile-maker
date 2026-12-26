@@ -2,44 +2,61 @@
   'use strict';
 
   /* ---------- 진영 ---------- */
+  // code: 카드 상단 "대상 CODE-0000" 및 문양에 들어가는 표기
+  // rows: 카드 정보 칸 (k, 라벨)
+  // introKey/introLabel: 소개글 오른쪽 위 둘째 줄에 들어가는 값
+  var COMMON_ROWS = [['gender', '성별'], ['age', '나이'], ['height', '키'], ['nation', '국적']];
   var FACTIONS = {
-    RF:    { full: 'RECLAMATION FORCE',   short: 'RF',    rankLabel: '계급', tag: 'SWORN, NOT SIGNED',  motto: 'WE HOLD THE LINE.' },
-    BFS:   { full: 'BLACK FLAG SECURITY', short: 'BFS',   rankLabel: '등급', tag: 'SIGNED, NOT SWORN',  motto: 'WE DELIVER.' },
-    BURST: { full: 'BURST',               short: 'BURST', rankLabel: '역할', tag: 'DOOM IS A VERDICT.', motto: 'WE BREAK THE RESISTANCE.' }
+    RF:       { code: 'RF',       full: 'RECLAMATION FORCE',   tag: 'SWORN, NOT SIGNED',  motto: 'WE HOLD THE LINE.',        introKey: 'rank', introLabel: '계급',
+                rows: [['nameEn', '콜사인'], ['rank', '계급'], ['role', '직책']], unit: true },
+    BFS:      { code: 'BFS',      full: 'BLACK FLAG SECURITY', tag: 'SIGNED, NOT SWORN',  motto: 'WE DELIVER.',              introKey: 'rank', introLabel: '등급',
+                rows: [['nameEn', '코드네임'], ['rank', '계약등급']] },
+    BURST:    { code: 'Burst',    full: 'BURST',               tag: 'DOOM IS A VERDICT.', motto: 'WE BREAK THE RESISTANCE.', introKey: 'role', introLabel: '역할',
+                rows: [['nameEn', '세례명'], ['role', '직책']] },
+    WRECKERS: { code: 'WRECKERS', full: 'WRECKERS',            tag: '',                   motto: '',                         introKey: 'role', introLabel: '직책',
+                rows: [['nameEn', '이름'], ['role', '직책']] },
+    NONE:     { code: '무소속',    full: 'UNAFFILIATED',        tag: '',                   motto: '',                         introKey: 'role', introLabel: '직책',
+                rows: [['nameEn', '이름']] }
   };
+  var GRADES = ['E', 'D', 'C', 'B', 'A', 'S'];
   var NPC_DEFAULT = 'https://acprofile.naru.pub/#49b6e4347d76f487~project-7145588395314163373-default-rtdb.firebaseio.com';
 
   /* ---------- 입력 항목 ---------- */
   // 같은 k를 쓰는 칸은 두 탭에서 함께 바뀜
   var F = {
-    faction: { label: '진영', type: 'select', opts: [['RF', 'RF · RECLAMATION FORCE'], ['BFS', 'BFS · BLACK FLAG SECURITY'], ['BURST', 'BURST']], def: 'RF' },
-    rank: { label: '계급', ph: '예: Warrant Officer', help: '오른쪽 위 소속 줄에 "○○ · SWORN, NOT SIGNED" 형태로 들어가요. 영문 추천.' },
-    name: { label: '이름 (한글)', ph: '캐릭터 이름' },
-    nameEn: { label: '영문 이름 · 콜사인', ph: '예: CALLSIGN-1', help: '한 글자씩 색 스티커로 붙어요. 대문자 추천, 8~10자 이내가 예뻐요.' },
-    age: { label: 'AGE', ph: '나이' },
-    gender: { label: 'GENDER', ph: '성별' },
-    height: { label: 'HEIGHT', ph: '키' },
-    weight: { label: 'WEIGHT', ph: '몸무게' },
-    affil: { label: '소속 (부대)', ph: '예: 진영 · 부대명' },
+    faction: { label: '진영', type: 'select', opts: [['RF', 'RF · 국토수복군'], ['BFS', 'BFS · Black Flag Security'], ['BURST', 'Burst'], ['WRECKERS', 'WRECKERS'], ['NONE', '무소속']], def: 'RF' },
+    idNo: { label: '기록 번호 (4자리)', ph: '0000', help: '"대상 RF-0000"에 들어가요. 숫자를 바꾸면 회로·지문 무늬도 바뀌어요.' },
+    nameEn: { label: '콜사인', ph: '예: CALLSIGN-1', help: '소개글에서는 한 글자씩 색 스티커로 붙어요. 대문자, 8~10자 이내 추천.' },
+    rank: { label: '계급', ph: '예: 준위' },
+    role: { label: '직책', ph: '예: 저격수 / 비우면 —' },
+    unit: { label: '소속 부대', ph: '예: 정밀사격대(SHRIKE)', help: '문양 아래와 "RF / 부대" 칸에 들어가요.' },
+    gender: { label: '성별', ph: '남성' },
+    age: { label: '나이', ph: '24' },
+    height: { label: '키', ph: '172' },
+    weight: { label: '몸무게', ph: '60' },
+    nation: { label: '국적', ph: '국적' },
+    affil: { label: '소속 (부대)', ph: '예: RF · 부대명' },
     affilSub: { label: '소속 보충 설명', ph: '예: 입대 ○년차, 직책' },
     abilityType: { label: '능력 분류 표기', ph: '[O]', def: '[O]', help: 'ABILITY 옆 괄호 표기' },
-    abilityName: { label: '능력 이름', ph: '능력 이름 (한글 + 영문)' },
-    abilityGrade: { label: '능력 등급', ph: '예: E' },
-    abilityDesc: { label: '능력 설명', ph: '능력을 한두 문장으로', type: 'textarea' },
+    abilityGrade: { label: '이능력 등급', type: 'select', opts: [['', '없음 (비이능력자)'], ['E', 'E'], ['D', 'D'], ['C', 'C'], ['B', 'B'], ['A', 'A'], ['S', 'S']], def: '', help: '없음이면 카드에 등급 대신 바코드가 들어가요.' },
+    abilityName: { label: '능력 이름', ph: '예: 능력명 (English Name)' },
+    abilityDesc: { label: '능력 설명', type: 'textarea', ph: '능력을 한두 문장으로' },
+    abilityDetail: { label: '한계 · 부작용 (인물 카드용)', type: 'textarea', ph: '한계\n어떤 조건에서만 유지된다.\n\n부작용\n사용 후 어떤 대가가 따른다.', help: '인물 카드의 이능력 칸에만 들어가요. 자유 형식, 줄바꿈 그대로.' },
     like: { label: '♥ 좋아하는 것', ph: '예: 무엇 · 무엇 · 무엇', help: '가운뎃점(·)으로 구분하면 깔끔해요.' },
     hate: { label: '✕ 싫어하는 것', ph: '예: 무엇 · 무엇 · 무엇' },
     quote: { label: '대사', type: 'textarea', ph: '"캐릭터의 대표 대사\n줄바꿈은 그대로 들어가요\n*강조할 부분*은 별표로 감싸기"', help: '*별표*로 감싼 부분에 동그라미 강조가 들어가요. 2~3줄 추천.' },
     summary1: { label: '성격 요약 1줄', ph: '큰 글씨 첫 줄 (짧게)' },
     summary1Indent: { label: '1줄 들여쓰기', type: 'range', min: 0, max: 50, step: 1, def: 20, unit: '%' },
     summary2: { label: '성격 요약 2줄', ph: '큰 글씨 둘째 줄' },
-    personality: { label: '성격 본문', type: 'textarea', tall: true, ph: '성격·외모·배경 등 자유롭게. 줄바꿈 그대로 반영돼요.' },
+    personality: { label: '기록 · 성격 본문', type: 'textarea', tall: true, ph: '성격·외모·배경 등 자유롭게. 줄바꿈 그대로 반영돼요.', help: '인물 카드의 "> 기록"과 소개글의 성격 본문에 같이 들어가요.' },
     keywords: { label: '키워드', ph: '예: 군인, 저격수, 통제벽', help: '쉼표로 구분. #은 자동으로 붙어요.' },
-    owner: { label: '작성자 (선택)', ph: '닉네임', help: '카드 맨 아래 오른쪽에 작게 들어가요.' },
-    motto: { label: '표어', ph: '비워두면 진영 표어 자동', help: 'RF: WE HOLD THE LINE. / BFS: WE DELIVER. / BURST: WE BREAK THE RESISTANCE.' },
+    motto: { label: '표어', ph: '비워두면 진영 표어 자동', help: 'RF: WE HOLD THE LINE. / BFS: WE DELIVER. / Burst: WE BREAK THE RESISTANCE.' },
+    dead: { label: '사망 처리 (死亡 도장)', type: 'check', def: false },
+    theme: { label: '화면 테마', type: 'select', opts: [['light', '밝은 테마'], ['dark', '어두운 테마']], def: 'light' },
 
-    photo: { label: '캐릭터 사진', type: 'file', help: '세로 사진이 잘 맞아요 (4:5 정도).' },
+    photo: { label: '캐릭터 사진', type: 'file', help: '정사각형으로 잘려 들어가요.' },
     photoX: { label: '좌우 위치', type: 'range', min: 0, max: 100, step: 1, def: 50, unit: '%' },
-    photoY: { label: '상하 위치', type: 'range', min: 0, max: 100, step: 1, def: 30, unit: '%' },
+    photoY: { label: '상하 위치', type: 'range', min: 0, max: 100, step: 1, def: 0, unit: '%' },
     photoZoom: { label: '확대', type: 'range', min: 100, max: 250, step: 1, def: 100, unit: '%' },
 
     cutout: { label: '누끼(배경 투명) 이미지', type: 'file', help: '배경을 지운 PNG. 이미지 저장에 쓰여요.' },
@@ -57,17 +74,16 @@
   };
 
   var CARD_FORM = [
-    ['h', '사진'], 'photo', ['row', 'photoX', 'photoY'], 'photoZoom',
-    ['h', '기본 정보'], 'faction', 'rank', 'name', 'nameEn',
-    ['row4', 'age', 'gender', 'height', 'weight'],
-    ['h', '소속 · 능력'], 'affil', 'affilSub', ['row', 'abilityName', 'abilityGrade'], 'abilityType', 'abilityDesc',
-    ['h', '취향 · 대사'], 'like', 'hate', 'quote',
-    ['h', '성격'], 'summary1', 'summary2', 'personality', 'keywords',
-    ['h', '마무리'], 'motto', 'owner'
+    ['h', '사진'], 'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
+    ['h', '기본 정보'], 'faction', 'idNo', 'nameEn', ['row', 'rank', 'role'], 'unit',
+    ['row4', 'gender', 'age', 'height', 'nation'],
+    ['h', '이능력'], 'abilityGrade', 'abilityName', 'abilityDesc', 'abilityDetail',
+    ['h', '기록'], 'personality',
+    ['h', '표시'], 'theme'
   ];
   var INTRO_FORM = [
     ['h', '위: 콜라주'], 'cutout', 'cutoutUrl', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
-    'topLeft', 'faction', 'rank',
+    'topLeft', 'faction', 'rank', 'role',
     ['row', 'nick1', 'nick2'], 'nickStrike', 'like', 'hate', 'quote', 'nameEn',
     ['h', '00 · DATA'], ['row4', 'age', 'gender', 'height', 'weight'], 'affil', 'affilSub',
     ['row', 'abilityName', 'abilityGrade'], 'abilityType', 'abilityDesc',
@@ -77,6 +93,29 @@
     ['h', '맨 아래'], 'motto'
   ];
 
+  // 진영에 따라 숨기는 칸
+  function hidden(k, form) {
+    var f = fac();
+    if (form === 'card') {
+      if (k === 'rank' || k === 'role') return !f.rows.some(function (r) { return r[0] === k; });
+      if (k === 'unit') return !f.unit;
+    } else if (form === 'intro') {
+      if (k === 'rank' || k === 'role') return f.introKey !== k;
+    }
+    return false;
+  }
+  function label(k, form) {
+    var f = fac();
+    if (form === 'card') {
+      var r = f.rows.filter(function (r) { return r[0] === k; })[0];
+      if (r) return r[1];
+    } else if (form === 'intro') {
+      if (k === f.introKey) return f.introLabel + ' (오른쪽 위 둘째 줄)';
+      if (k === 'nameEn') return '이름 스티커 (영문 콜사인)';
+    }
+    return F[k].label;
+  }
+
   /* ---------- 상태 ---------- */
   var KEY = 'accord-maker-v1';
   var state = {};
@@ -85,6 +124,9 @@
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     Object.keys(saved).forEach(function (k) { if (k in F) state[k] = saved[k]; });
   } catch (e) {}
+
+  function newId() { return String(Math.floor(Math.random() * 10000)).padStart(4, '0'); }
+  if (!state.idNo) state.idNo = newId();
 
   var saveTimer;
   function persist() {
@@ -129,50 +171,122 @@
     return chars.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('');
   }
 
-  /* ---------- 인물 카드 ---------- */
-  function buildCard() {
-    var f = fac(), m = 'preview';
+  /* ---------- 인물 카드 (acprofile 상세페이지 형식) ---------- */
+  function rng(seedStr) {
+    var h = 1779033703 ^ seedStr.length;
+    for (var i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    var a = h >>> 0;
+    return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function circuitSvg(r) {
+    var s = '<svg class="circ" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1" opacity=".55">';
+    function ri(a, b) { return a + Math.floor(r() * (b - a + 1)); }
+    for (var n = 0; n < 22; n++) {
+      var x = ri(1, 19) * 10, y = ri(1, 19) * 10, d = 'M' + x + ' ' + y, horiz = r() < 0.5;
+      for (var k = 0; k < 4; k++) {
+        var step = (r() < 0.5 ? -1 : 1) * ri(2, 6) * 10;
+        if (horiz) x += step; else y += step;
+        horiz = !horiz; d += ' L' + x + ' ' + y;
+      }
+      s += '<path d="' + d + '"></path><rect x="' + (x - 2) + '" y="' + (y - 2) + '" width="4" height="4" fill="currentColor"></rect>';
+    }
+    for (var m = 0; m < 6; m++) s += '<rect x="' + ri(4, 16) * 10 + '" y="' + ri(4, 16) * 10 + '" width="' + ri(2, 4) * 10 + '" height="' + ri(1, 2) * 10 + '"></rect>';
+    return s + '</g></svg>';
+  }
+  function fingerprintSvg(r) {
+    var s = '<svg viewBox="0 0 100 120"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">';
+    for (var i = 0; i < 11; i++) {
+      var rx = 7.3 + i * 3.3, ry = 10.3 + i * 4.3, cy = 57.4 - i * 0.6;
+      s += '<ellipse cx="50" cy="' + cy.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" stroke-dasharray="' + (6 + r() * 14).toFixed(1) + ' ' + (2 + r() * 2.2).toFixed(1) + '" stroke-dashoffset="' + (r() * 20).toFixed(1) + '"></ellipse>';
+    }
+    return s + '</g></svg>';
+  }
+  function waveSvg(r) {
+    var s = '<svg viewBox="0 0 400 84" preserveAspectRatio="none"><g stroke="currentColor" stroke-width=".5" opacity=".35">';
+    for (var x = 0; x <= 400; x += 20) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="84"></line>';
+    for (var y = 0; y <= 84; y += 14) s += '<line x1="0" y1="' + y + '" x2="400" y2="' + y + '"></line>';
+    s += '</g><g class="wmove">';
+    [['a', 19 + r() * 6, 1, 0], ['b', 14 + r() * 4, 2, r() * 6]].forEach(function (w) {
+      var amp = w[1], k = w[2], ph = w[3], d = '';
+      for (var px = 0; px <= 800; px += 4) {
+        var v = 42 + amp * Math.sin((px / 200) * Math.PI * 2 * k + ph) * (w[0] === 'a' ? 1 : 0.6) + (w[0] === 'a' ? 4 * Math.sin(px / 25 * Math.PI) : 0);
+        d += (px ? ' L' : 'M') + px + ' ' + v.toFixed(1);
+      }
+      s += '<path d="' + d + '" class="wv ' + w[0] + '"></path>';
+    });
+    return s + '</g></svg>';
+  }
+  function waveNums(r) {
+    var lines = [];
+    for (var l = 0; l < 3; l++) {
+      var g = [];
+      for (var i = 0; i < 14; i++) g.push(String(Math.floor(r() * 100000)).padStart(5, '0'));
+      lines.push(g.join(' '));
+    }
+    return lines.join('\n');
+  }
+  var RGBS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="acd-rgbs" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"></feColorMatrix><feOffset in="r" dx="-1" result="r2"></feOffset><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"></feColorMatrix><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"></feColorMatrix><feOffset in="b" dx="1" result="b2"></feOffset><feBlend in="r2" in2="g" mode="screen" result="rg"></feBlend><feBlend in="rg" in2="b2" mode="screen" result="sp"></feBlend><feComposite in="SourceGraphic" in2="sp" operator="arithmetic" k1="0" k2=".8" k3=".2" k4="0"></feComposite></filter></svg>';
+
+  // mode: 'preview' (빈 칸 안내 표시) | 'export' (빈 칸은 —)
+  function buildCard(mode) {
+    var f = fac();
+    var C = function (k, guide, fmt) {
+      if (has(k)) return (fmt || esc)(val(k));
+      return mode === 'export' ? '—' : '<span class="phd">' + esc(guide) + '</span>';
+    };
+    var id = (val('idNo') || '0000');
+    var r = rng(f.code + '-' + id);
+    var circ = circuitSvg(r), fp = fingerprintSvg(r), wave = waveSvg(r), nums = waveNums(r);
+    var dead = !!state.dead;
+
     var photo = state.photo
-      ? '<img src="' + state.photo + '" alt="" style="object-position:' + num('photoX') + '% ' + num('photoY') + '%;transform:scale(' + (num('photoZoom') / 100) + ')">'
-      : '<div class="none">캐릭터 사진을<br>올려주세요</div>';
-    var kws = keywords();
-    var stats = [['AGE', 'age', '나이'], ['GENDER', 'gender', '성별'], ['HEIGHT', 'height', '키'], ['WEIGHT', 'weight', '몸무게']]
-      .map(function (s) { return '<div class="st"><span class="k">' + s[0] + '</span><b>' + P(m, s[1], s[2]) + '</b></div>'; }).join('');
+      ? '<img class="ph" alt="" src="' + state.photo + '" style="object-position:' + num('photoX') + '% ' + num('photoY') + '%;transform:scale(' + (num('photoZoom') / 100) + ')">'
+      : (mode === 'export' ? '' : '<div class="none">캐릭터 사진을<br>올려주세요</div>');
+
+    // 정보 칸: 짝이 안 맞으면 마지막 칸을 넓게, 소속은 항상 넓게
+    var items = f.rows.concat(COMMON_ROWS);
+    var rows = items.map(function (it, i) {
+      var wide = (i === items.length - 1) && (items.length % 2 === 1);
+      return '<div class="row' + (wide ? ' wide' : '') + '"><b>' + esc(it[1]) + '</b><span>' + C(it[0], it[1]) + '</span></div>';
+    });
+    var affil = esc(f.code) + (f.unit ? ' / ' + C('unit', '소속 부대') : '');
+    rows.push('<div class="row wide"><b>소속</b><span>' + affil + '</span></div>');
+
+    var g = val('abilityGrade'), gi = GRADES.indexOf(g);
+    var sideBottom = gi >= 0
+      ? '<div class="abbox"><div><b>이능력 등급</b><div class="g">' + g + '</div><span class="cells">' +
+          GRADES.map(function (_, i) { return '<i class="' + (i <= gi ? 'on' : '') + '"></i>'; }).join('') + '</span></div></div>'
+      : '<div class="idbox"><div class="bc"></div><div class="no">' + esc(f.code + '-' + id) + '</div><div class="st"><i></i>지문 대조 완료</div></div>';
+
+    var abilityNotes = '';
+    if (gi >= 0) {
+      var parts = [];
+      if (has('abilityName')) parts.push(esc(val('abilityName')));
+      if (has('abilityDesc')) parts.push(esc(val('abilityDesc')));
+      var body = parts.join('\n');
+      if (has('abilityDetail')) body += (body ? '\n\n' : '') + esc(val('abilityDetail'));
+      if (!body) body = mode === 'export' ? '—' : '<span class="phd">능력 이름</span>\n<span class="phd">능력 설명</span>\n\n<span class="phd">한계 · 부작용</span>';
+      abilityNotes = '<div class="notes"><div class="t">&gt; 이능력 · ' + g + '급</div><div class="pre">' + body + '</div></div>';
+    }
+
     return '' +
-      '<div class="pc">' +
-        '<div class="bar mo"><span><b>THE ACCORD</b> · PERSONNEL FILE</span><span>' + esc(f.short) + ' · CLASSIFIED</span></div>' +
-        '<div class="hero">' +
-          '<div class="slash"></div>' +
-          '<div class="ph">' + photo + '</div>' +
-          '<div class="stamp">' + esc(f.short) + '<small>' + esc(f.tag) + '</small></div>' +
-          '<div class="hi">' +
-            '<div class="fac mo">' + esc(f.full) + '<br>' + P(m, 'rank', f.rankLabel) + ' · ' + esc(f.tag) + '</div>' +
-            '<div class="nmk">' + P(m, 'name', '이름') + '</div>' +
-            '<div class="nme">' + letters(m) + '</div>' +
-            '<div class="qt">' + P(m, 'quote', '"대표 대사를 적어주세요"', emph) + '</div>' +
-          '</div>' +
-          '<div class="tear"></div>' +
+      '<div class="acd' + (state.theme === 'dark' ? ' dark' : '') + (mode === 'export' ? ' still' : '') + '">' + RGBS +
+      '<div class="mbox pn">' +
+        '<div class="bar-h">대상 ' + esc(f.code + '-' + id) + '<span class="sp"></span><span class="ico"></span></div>' +
+        '<div class="grid2">' +
+          '<div class="cellb"><div class="photo"><div class="pic' + (dead ? ' dead' : '') + '">' + photo + '<i class="tint"></i><i class="hud"><b></b><b></b><b></b><b></b></i>' +
+            (dead ? '<span class="stamp"><b>死亡</b></span>' : '') + '</div><span class="dots bar3"><i></i><i></i><i></i></span></div></div>' +
+          '<div class="cellb"><div class="emb">' + circ + '<div class="code">' + esc(f.code) + '</div>' +
+            (f.unit ? '<div class="unitn">' + C('unit', '소속 부대') + '</div>' : '') + '</div></div>' +
         '</div>' +
-        '<div class="body">' +
-          '<div class="lb">00 · DATA</div>' +
-          '<div class="grid4">' + stats + '</div>' +
-          '<div class="two">' +
-            '<div><div class="lb">AFFILIATION</div><div class="t">' + P(m, 'affil', '소속 부대') + '</div><div class="s">' + P(m, 'affilSub', '소속 보충 설명') + '</div></div>' +
-            '<div style="flex:1.3"><div class="lb">ABILITY ' + esc(val('abilityType')) + '</div><div class="t">' + P(m, 'abilityName', '능력 이름') + ' · ' + P(m, 'abilityGrade', '등급') + '</div><div class="s">' + P(m, 'abilityDesc', '능력 설명') + '</div></div>' +
-          '</div>' +
-          '<div class="lh">' +
-            '<div class="tag lk"><b>♥ LIKE</b>' + P(m, 'like', '좋아하는 것') + '</div>' +
-            '<div class="tag ht"><b>✕ HATE</b>' + P(m, 'hate', '싫어하는 것') + '</div>' +
-          '</div>' +
-          '<div class="sum">' +
-            '<div class="lb">01 · PERSONALITY</div>' +
-            '<div class="big">' + P(m, 'summary1', '성격 요약 첫 줄') + '<br>' + P(m, 'summary2', '성격 요약 둘째 줄') + '</div>' +
-            '<div class="txt">' + P(m, 'personality', '성격 본문을 적어주세요') + '</div>' +
-            '<div class="pls">' + (kws.length ? kws.map(function (k) { return '<span class="pl">' + esc(k) + '</span>'; }).join('') : '<span class="pl phd">#키워드</span>') + '</div>' +
-          '</div>' +
+        '<div class="mid">' +
+          '<div class="side"><div class="fpbox">' + fp + '</div>' + sideBottom + '</div>' +
+          '<div class="rows two">' + rows.join('') + '</div>' +
         '</div>' +
-        '<div class="foot"><div><b>THE ACCORD</b><span class="o">' + esc(f.full) + '</span></div><div class="o">' + esc(val('motto') || f.motto) + '</div><div class="o">' + (has('owner') ? 'FILED BY ' + esc(val('owner')) : '&nbsp;') + '</div></div>' +
-      '</div>';
+        abilityNotes +
+        '<div class="notes"><div class="t">&gt; 기록</div><div class="pre">' + C('personality', '성격·배경 등 기록을 적어주세요') + '</div></div>' +
+        '<div class="wave">' + wave + '<div class="nums">' + esc(nums) + '</div></div>' +
+      '</div></div>';
   }
 
   /* ---------- 소개글 HTML ---------- */
@@ -239,7 +353,7 @@
     var cut;
     if (imgSrc) cut = '<img class="cut" src="' + esc(imgSrc) + '" alt="" style="' + rightPos + '"' + (mode === 'code' ? '' : ' crossorigin="anonymous"') + '>';
     else if (mode === 'code') cut = '<img class="cut" src="여기에_누끼_이미지_주소" alt="" style="' + rightPos + '">';
-    else cut = '<div class="cut phd" style="' + rightPos + ';aspect-ratio:3/5;outline:2px dashed #f2f1ec;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#f2f1ec!important;opacity:.6">누끼 이미지<br>(배경 투명 PNG)</div>';
+    else cut = '<div class="cut phd" style="right:4%;top:22%;width:40%;height:52%;outline:2px dashed #f2f1ec;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#f2f1ec!important;opacity:.6">누끼 이미지<br>(배경 투명 PNG)</div>';
 
     var stats = [['AGE', 'age', '나이'], ['GENDER', 'gender', '성별'], ['HEIGHT', 'height', '키'], ['WEIGHT', 'weight', '몸무게']]
       .map(function (s) { return '   <div class="st"><span class="lb">' + s[0] + '</span><b>' + P(pm, s[1], s[2]) + '</b></div>'; }).join('\n');
@@ -276,7 +390,7 @@
 ' <div class="ht"></div>\n' +
 ' <div class="sl"></div>\n' +
 ' <div class="mt mo cp" style="left:3.7%">' + (has('topLeft') ? nl(val('topLeft')) : 'THE ACCORD<br>PERSONNEL FILE') + '</div>\n' +
-' <div class="mt mo cp" style="right:3.7%;text-align:right">' + esc(f.full) + '<br>' + P(pm, 'rank', f.rankLabel) + ' · ' + esc(f.tag) + '</div>\n\n' +
+' <div class="mt mo cp" style="right:3.7%;text-align:right">' + esc(f.full) + '<br>' + P(pm, f.introKey, f.introLabel) + (f.tag ? ' · ' + esc(f.tag) : '') + '</div>\n\n' +
 ' ' + cut + '\n\n' +
 ' <div class="mk cb" style="right:38%;top:13%;transform:rotate(-20deg)"></div>\n' +
 ' <div class="mk cp" style="right:5.6%;top:34%;transform:rotate(25deg)">\\ \\</div>\n' +
@@ -343,10 +457,9 @@
   }
 
   /* ---------- 폼 ---------- */
-  function fieldHtml(k) {
-    var d = F[k], id = 'in-' + Math.random().toString(36).slice(2, 8), label = d.label;
-    if (k === 'rank') label = fac().rankLabel;
-    var h = '<label class="fld" for="' + id + '"><span data-lbl="' + k + '">' + esc(label) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
+  function fieldHtml(k, form) {
+    var d = F[k], id = 'in-' + Math.random().toString(36).slice(2, 8);
+    var h = '<label class="fld" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><span data-lbl="' + k + '">' + esc(label(k, form)) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
     if (d.type === 'select') {
       h += '<select id="' + id + '" data-k="' + k + '">' + d.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     } else if (d.type === 'textarea') {
@@ -355,31 +468,36 @@
       h += '<input type="range" id="' + id + '" data-k="' + k + '" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">';
     } else if (d.type === 'file') {
       h += '<div class="imgrow"><input type="file" accept="image/*" id="' + id + '" data-k="' + k + '"><button type="button" class="x" data-clear="' + k + '">지우기</button></div>';
+    } else if (d.type === 'check') {
+      h = '<label class="fld chk" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><input type="checkbox" id="' + id + '" data-k="' + k + '"> <span>' + esc(d.label) + '</span>';
     } else {
       h += '<input type="' + (d.type === 'url' ? 'url' : 'text') + '" id="' + id + '" data-k="' + k + '" placeholder="' + esc(d.ph || '') + '">';
     }
-    if (d.help) h += '<small' + (k === 'rank' ? ' data-help="rank"' : '') + '>' + esc(d.help) + '</small>';
+    if (d.help) h += '<small>' + esc(d.help) + '</small>';
     return h + '</label>';
   }
-  function renderForm(el, spec) {
+  function renderForm(el, spec, form) {
     el.innerHTML = spec.map(function (it) {
-      if (typeof it === 'string') return fieldHtml(it);
+      if (typeof it === 'string') return fieldHtml(it, form);
       if (it[0] === 'h') return '<div class="sec">' + esc(it[1]) + '</div>';
-      return '<div class="' + it[0] + '">' + it.slice(1).map(fieldHtml).join('') + '</div>';
+      return '<div class="' + it[0] + '">' + it.slice(1).map(function (k) { return fieldHtml(k, form); }).join('') + '</div>';
     }).join('');
   }
 
   function syncInputs(except) {
     document.querySelectorAll('[data-k]').forEach(function (inp) {
       if (inp === except || inp.type === 'file') return;
-      var k = inp.dataset.k, v = state[k] == null ? '' : state[k];
+      var k = inp.dataset.k;
+      if (inp.type === 'checkbox') { inp.checked = !!state[k]; return; }
+      var v = state[k] == null ? '' : state[k];
       if (inp.value !== String(v)) inp.value = v;
     });
     document.querySelectorAll('[data-rv]').forEach(function (e) { e.textContent = num(e.dataset.rv) + (F[e.dataset.rv].unit || ''); });
-    var f = fac();
-    document.querySelectorAll('[data-lbl="rank"]').forEach(function (e) { e.textContent = f.rankLabel; });
-    document.querySelectorAll('[data-help="rank"]').forEach(function (e) { e.textContent = '오른쪽 위 소속 줄에 "' + f.rankLabel + ' · ' + f.tag + '" 형태로 들어가요. 영문 추천.'; });
-    document.querySelectorAll('[data-k="rank"]').forEach(function (e) { e.placeholder = f.rankLabel + ' (예: ' + (state.faction === 'BURST' ? 'Breacher' : state.faction === 'BFS' ? 'Contractor A' : 'Warrant Officer') + ')'; });
+    document.querySelectorAll('[data-wrap]').forEach(function (w) {
+      var k = w.dataset.wrap, form = w.dataset.form;
+      w.hidden = hidden(k, form);
+      var l = w.querySelector('[data-lbl]'); if (l) l.textContent = label(k, form);
+    });
   }
 
   /* ---------- 미리보기 ---------- */
@@ -389,7 +507,7 @@
   var INTRO_W = 720;
 
   function render() {
-    outCard.innerHTML = buildCard();
+    outCard.innerHTML = buildCard('preview');
     outIntro.innerHTML = '<div id="intro-cap" style="width:' + INTRO_W + 'px;background:#EFEDE6">' + buildIntro('preview') + '</div>';
     codeEl.value = buildIntro('code');
     fit();
@@ -418,7 +536,7 @@
   function onInput(e) {
     var inp = e.target, k = inp.dataset && inp.dataset.k;
     if (!k || inp.type === 'file') return;
-    state[k] = F[k].type === 'range' ? Number(inp.value) : inp.value;
+    state[k] = F[k].type === 'range' ? Number(inp.value) : F[k].type === 'check' ? inp.checked : inp.value;
     syncInputs(inp); persist(); scheduleRender();
   }
   function readImage(file, cb) {
@@ -466,7 +584,7 @@
   document.querySelectorAll('[data-reset]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (!confirm('입력한 내용과 사진을 모두 지울까요?')) return;
-      state = {}; Object.keys(F).forEach(function (k) { if (F[k].def !== undefined) state[k] = F[k].def; });
+      state = {}; Object.keys(F).forEach(function (k) { if (F[k].def !== undefined) state[k] = F[k].def; }); state.idNo = newId();
       document.querySelectorAll('input[type=file]').forEach(function (i) { i.value = ''; });
       try { localStorage.removeItem(KEY); } catch (e) {}
       syncInputs(); render();
@@ -485,14 +603,14 @@
     return htmlToImage.getFontEmbedCSS(node).then(function (c) { fontCSS = c; return c; }).catch(function () { fontCSS = ''; return ''; });
   }
   function fileName(t) {
-    var n = (val('nameEn') || val('name') || 'accord').replace(/[\\/:*?"<>|\s]+/g, '_');
+    var n = (val('nameEn') || 'accord').replace(/[\\/:*?"<>|\s]+/g, '_');
     return n + (t === 'card' ? '_카드' : '_소개글') + '.png';
   }
 
   function capture(t) {
     var host = document.createElement('div');
     host.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1;';
-    host.innerHTML = t === 'card' ? buildCard() : '<div style="width:' + INTRO_W + 'px;background:#EFEDE6">' + buildIntro('export') + '</div>';
+    host.innerHTML = t === 'card' ? buildCard('export') : '<div style="width:' + INTRO_W + 'px;background:#EFEDE6">' + buildIntro('export') + '</div>';
     // 저장 이미지에는 빈칸 점선 표시를 없앰
     host.querySelectorAll('.phd').forEach(function (e) { e.style.outline = 'none'; });
     var opened = host.querySelector('.sx[open]');
@@ -507,7 +625,7 @@
     return ready.then(function () { return document.fonts ? document.fonts.ready : 0; })
       .then(function () { return getFontCSS(node); })
       .then(function (css) {
-        opts = { pixelRatio: 2, cacheBust: false, fontEmbedCSS: css, backgroundColor: '#EFEDE6' };
+        opts = { pixelRatio: 2, cacheBust: false, fontEmbedCSS: css, backgroundColor: t === 'card' ? null : '#EFEDE6' };
         return htmlToImage.toPng(node, opts);
       })
       .then(function (url) { // Safari 대비: 한 번 더 그려서 이미지 누락 방지
@@ -546,8 +664,8 @@
   });
 
   /* ---------- 시작 ---------- */
-  renderForm(document.getElementById('form-card'), CARD_FORM);
-  renderForm(document.getElementById('form-intro'), INTRO_FORM);
+  renderForm(document.getElementById('form-card'), CARD_FORM, 'card');
+  renderForm(document.getElementById('form-intro'), INTRO_FORM, 'intro');
   syncInputs();
   render();
 })();
