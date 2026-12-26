@@ -1,0 +1,25 @@
+# THE ACCORD · 프로필 메이커
+
+ACCORD 세계관 캐릭터의 **인물 카드**와 **소개글**을 만들어 이미지(PNG)로 저장하는 웹페이지입니다.
+
+- **인물 카드** 탭: 사진을 올리고 정보를 입력하면 카드가 만들어져요. `이미지로 저장`으로 PNG를 받을 수 있어요.
+- **소개글** 탭: 누끼 이미지와 설정을 입력하면 소개글이 만들어져요. PNG로 저장하거나 `HTML 코드 복사`로 코드를 가져갈 수 있어요.
+  - HTML 코드에는 업로드한 파일이 들어가지 않아요. 이미지 호스팅 주소(imgur 등)를 `누끼 이미지 주소` 칸에 넣어주세요.
+  - `비밀설정 펼쳐서 저장`을 켜면 가림막이 풀린 상태로 저장돼요.
+- 공통 항목(이름, 진영, 나이 등)은 두 탭에 같이 반영돼요.
+- 입력한 내용은 브라우저(localStorage)에만 저장되고 서버로 보내지지 않아요.
+
+## 진영
+
+| 진영 | 소속 줄 | 표어 |
+|---|---|---|
+| RF | RECLAMATION FORCE / 계급 · SWORN, NOT SIGNED | WE HOLD THE LINE. |
+| BFS | BLACK FLAG SECURITY / 등급 · SIGNED, NOT SWORN | WE DELIVER. |
+| BURST | BURST / 역할 · DOOM IS A VERDICT. | WE BREAK THE RESISTANCE. |
+
+## 사용한 것
+
+- [html-to-image](https://github.com/bubkoo/html-to-image) (MIT) · `vendor/html-to-image.js`
+- [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1) · `vendor/PretendardVariable.woff2`
+
+빌드 과정 없이 정적 파일만으로 동작해요. GitHub Pages: 저장소 Settings → Pages → Branch `main` / `(root)`.

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE ACCORD · 프로필 메이커</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>THE ACCORD</b><span>PROFILE MAKER</span></div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="card">인물 카드</button>
+    <button class="tab" data-tab="intro">소개글</button>
+  </nav>
+</header>
+
+<p class="notice">입력한 내용과 사진은 이 브라우저 안에만 있어요. 어디에도 업로드되지 않아요. 공통 항목(이름, 소속, 나이 등)은 두 탭에 같이 반영돼요.</p>
+
+<main>
+  <section class="panel on" id="tab-card">
+    <form class="form" id="form-card" autocomplete="off"></form>
+    <div class="side">
+      <div class="actions">
+        <button type="button" class="btn pri" data-save="card">이미지로 저장</button>
+        <button type="button" class="btn" data-reset>전체 초기화</button>
+      </div>
+      <div class="stage" id="stage-card"><div class="scaler"><div id="out-card"></div></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-intro">
+    <form class="form" id="form-intro" autocomplete="off"></form>
+    <div class="side">
+      <div class="actions">
+        <button type="button" class="btn pri" data-save="intro">이미지로 저장</button>
+        <button type="button" class="btn" id="copy-html">HTML 코드 복사</button>
+        <label class="chk"><input type="checkbox" id="open-secret"> 비밀설정 펼쳐서 저장</label>
+      </div>
+      <div class="stage" id="stage-intro"><div class="scaler"><div id="out-intro"></div></div></div>
+      <details class="code">
+        <summary>HTML 코드 보기</summary>
+        <textarea id="code" readonly spellcheck="false"></textarea>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <p class="mhint">이미지가 저장되지 않으면 이미지를 길게 누르거나 우클릭해서 저장하세요.</p>
+    <img id="modal-img" alt="저장된 이미지">
+    <div class="actions">
+      <a class="btn pri" id="modal-dl" download>다운로드</a>
+      <button type="button" class="btn" id="modal-close">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/html-to-image.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
