@@ -15,28 +15,41 @@
   </div>
 </header>
 
-<p class="notice">왼쪽에 한 번 입력하면 오른쪽 <b>인사표</b>와 <b>소개글</b>이 같이 만들어져요. 각각 따로 이미지로 저장할 수 있어요. 입력한 내용과 사진은 이 브라우저 안에만 있고 어디에도 업로드되지 않아요.</p>
+<nav class="tabs">
+  <button class="tab on" data-tab="card">① 인사표</button>
+  <button class="tab" data-tab="intro">② 소개글</button>
+</nav>
+<p class="notice">공통 정보(진영, 콜사인, 나이, 이능력, 기록 등)는 두 탭에 같이 반영돼요. 입력한 내용과 사진은 이 브라우저 안에만 있고 어디에도 업로드되지 않아요.</p>
 
-<main class="panel">
-  <form class="form" id="form-all" autocomplete="off"></form>
-  <div class="side" id="pv-top">
-    <section class="pv">
-      <div class="pvh"><b>① 인사표</b><span>인원 기록 보관소 상세페이지 형식</span></div>
+<main>
+  <section class="panel on" id="tab-card">
+    <div class="side">
       <div class="actions">
         <button type="button" class="btn pri" data-save="card">인사표 이미지 저장</button>
       </div>
       <div class="stage" id="stage-card"><div class="scaler"><div id="out-card"></div></div></div>
-    </section>
-    <section class="pv">
-      <div class="pvh"><b>② 소개글</b><span>콜라주 소개글</span></div>
+    </div>
+    <div class="drawer">
+      <div class="dhead"><b>인사표 수정</b><button type="button" class="btn" data-close>✕ 닫기</button></div>
+      <form class="form" id="form-card" autocomplete="off"></form>
+    </div>
+  </section>
+  <section class="panel" id="tab-intro">
+    <div class="side">
       <div class="actions">
         <button type="button" class="btn pri" data-save="intro">소개글 이미지 저장</button>
         <label class="chk"><input type="checkbox" id="open-secret"> 비밀설정 펼쳐서 저장</label>
       </div>
       <div class="stage" id="stage-intro"><div class="scaler"><div id="out-intro"></div></div></div>
-    </section>
-  </div>
+    </div>
+    <div class="drawer">
+      <div class="dhead"><b>소개글 수정</b><button type="button" class="btn" data-close>✕ 닫기</button></div>
+      <form class="form" id="form-intro" autocomplete="off"></form>
+    </div>
+  </section>
 </main>
+<button type="button" class="editfab" id="editfab">✎ 수정</button>
+<div class="backdrop" id="backdrop" hidden></div>
 
 <div class="modal" id="modal" hidden>
   <div class="box">
@@ -45,7 +58,6 @@
     <div class="actions"><button type="button" class="btn" id="modal-close">닫기</button></div>
   </div>
 </div>
-<a class="jump" href="#pv-top">미리보기 ↓</a>
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/html-to-image.js"></script>

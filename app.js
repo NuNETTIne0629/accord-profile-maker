@@ -76,40 +76,46 @@
     playlist: { label: '플레이리스트', type: 'textarea', ph: '가수 - 곡 제목 | https://youtu.be/...\n가수 - 곡 제목 | https://youtu.be/...', help: '한 줄에 한 곡, "제목 | 링크" 형식. 최대 6곡.' }
   };
 
-  var FORM = [
-    ['big', '공통 정보 (인사표 · 소개글 같이 들어가요)'],
-    'faction', 'nameEn', ['row', 'rank', 'role'],
-    ['row4', 'gender', 'age', 'height', 'weight'], 'nation',
-    'abilityGrade', 'abilityName', 'abilityDesc', 'personality',
-    ['big', '① 인사표 전용'],
-    'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
-    'idNo', 'unit', 'abilityDetail', 'theme',
-    ['big', '② 소개글 전용'],
-    ['h', '위: 콜라주'], 'cutout', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
-    'topLeft', ['row', 'nick1', 'nick2'], 'nickStrike', 'like', ['row', 'likeX', 'likeY'], 'hate', ['row', 'hateX', 'hateY'], 'quote',
-    ['h', '00 · DATA'], 'affil', 'affilSub', 'abilityType',
-    ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'keywords',
+  var COMMON_TOP = ['faction', 'nameEn', ['row', 'rank', 'role']];
+  var CARD_FORM = [
+    ['h', '사진'], 'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
+    ['h', '기본 정보']].concat(COMMON_TOP, ['unit', 'idNo',
+    ['row4', 'gender', 'age', 'height', 'nation'],
+    ['h', '이능력'], 'abilityGrade', 'abilityName', 'abilityDesc', 'abilityDetail',
+    ['h', '기록'], 'personality',
+    ['h', '표시'], 'theme'
+  ]);
+  var INTRO_FORM = [
+    ['h', '위: 콜라주'], 'cutout', 'topLeft'].concat(COMMON_TOP, [
+    ['row', 'nick1', 'nick2'], 'nickStrike',
+    'like', ['row', 'likeX', 'likeY'], 'hate', ['row', 'hateX', 'hateY'], 'quote',
+    ['h', '00 · DATA'], ['row4', 'age', 'gender', 'height', 'weight'], 'affil', 'affilSub',
+    ['row', 'abilityName', 'abilityGrade'], 'abilityType', 'abilityDesc',
+    ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'personality', 'keywords',
     ['h', '02 · 과거/비밀설정'], 'secret',
     ['h', '03 · SUB NPC  ·  04 · PLAYLIST'], 'npcUrl', 'playlist',
     ['h', '맨 아래'], 'motto'
-  ];
+  ]);
 
   // 진영에 따라 숨기는 칸
-  function hidden(k) {
+  function hidden(k, form) {
     var f = fac();
-    if (k === 'rank' || k === 'role') return !f.rows.some(function (r) { return r[0] === k; }) && f.introKey !== k;
-    if (k === 'unit') return !f.unit;
+    if (form === 'card') {
+      if (k === 'rank' || k === 'role') return !f.rows.some(function (r) { return r[0] === k; });
+      if (k === 'unit') return !f.unit;
+    } else if (k === 'rank' || k === 'role') return f.introKey !== k;
     return false;
   }
-  function label(k) {
+  function label(k, form) {
     var f = fac();
-    var r = f.rows.filter(function (r) { return r[0] === k; })[0];
-    var l = r ? r[1] : F[k].label;
-    if (k === 'nameEn') l += ' (소개글 이름 스티커)';
-    if (k === f.introKey) l += ' · 소개글 오른쪽 위';
-    if (k === 'weight') l += ' (소개글)';
-    if (k === 'nation') l += ' (인사표)';
-    return l;
+    if (form === 'card') {
+      var r = f.rows.filter(function (r) { return r[0] === k; })[0];
+      if (r) return r[1];
+    } else {
+      if (k === f.introKey) return f.introLabel + ' (오른쪽 위 둘째 줄)';
+      if (k === 'nameEn') return '이름 스티커 (영문 콜사인)';
+    }
+    return F[k].label;
   }
 
   /* ---------- 상태 ---------- */
@@ -343,7 +349,7 @@
   function buildIntro(mode) {
     var f = fac();
     var pm = mode === 'code' ? 'code' : 'preview';
-    var rightPos = 'right:' + num('cutoutRight') + '%;top:' + num('cutoutTop') + '%;height:' + num('cutoutH') + '%';
+    var rightPos = 'right:-4%;top:9%;height:90%'; // 원본 HTML과 같은 위치·크기
 
     var imgSrc = mode === 'code' ? safeUrl(state.cutoutUrl) : state.cutout;
     var cut;
@@ -455,7 +461,7 @@
   /* ---------- 폼 ---------- */
   function fieldHtml(k, form) {
     var d = F[k], id = 'in-' + Math.random().toString(36).slice(2, 8);
-    var h = '<label class="fld" for="' + id + '" data-wrap="' + k + '"><span data-lbl="' + k + '">' + esc(label(k)) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
+    var h = '<label class="fld" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><span data-lbl="' + k + '">' + esc(label(k, form)) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
     if (d.type === 'select') {
       h += '<select id="' + id + '" data-k="' + k + '">' + d.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     } else if (d.type === 'textarea') {
@@ -465,7 +471,7 @@
     } else if (d.type === 'file') {
       h += '<div class="imgrow"><input type="file" accept="image/*" id="' + id + '" data-k="' + k + '"><button type="button" class="x" data-clear="' + k + '">지우기</button></div>';
     } else if (d.type === 'check') {
-      h = '<label class="fld chk" for="' + id + '" data-wrap="' + k + '"><input type="checkbox" id="' + id + '" data-k="' + k + '"> <span>' + esc(d.label) + '</span>';
+      h = '<label class="fld chk" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><input type="checkbox" id="' + id + '" data-k="' + k + '"> <span>' + esc(d.label) + '</span>';
     } else {
       h += '<input type="' + (d.type === 'url' ? 'url' : 'text') + '" id="' + id + '" data-k="' + k + '" placeholder="' + esc(d.ph || '') + '">';
     }
@@ -491,9 +497,9 @@
     });
     document.querySelectorAll('[data-rv]').forEach(function (e) { e.textContent = num(e.dataset.rv) + (F[e.dataset.rv].unit || ''); });
     document.querySelectorAll('[data-wrap]').forEach(function (w) {
-      var k = w.dataset.wrap;
-      w.hidden = hidden(k);
-      var l = w.querySelector('[data-lbl]'); if (l) l.textContent = label(k);
+      var k = w.dataset.wrap, form = w.dataset.form;
+      w.hidden = hidden(k, form);
+      var l = w.querySelector('[data-lbl]'); if (l) l.textContent = label(k, form);
     });
   }
 
@@ -555,7 +561,7 @@
     if (!k || inp.type !== 'file' || !inp.files[0]) return;
     readImage(inp.files[0], function (data) { state[k] = data; persist(); render(); });
   }
-  ['form-all'].forEach(function (id) {
+  ['form-card', 'form-intro'].forEach(function (id) {
     var f = document.getElementById(id);
     f.addEventListener('input', onInput);
     f.addEventListener('change', function (e) { if (e.target.type === 'file') onFile(e); else onInput(e); });
@@ -567,6 +573,20 @@
       persist(); render();
     });
   });
+
+  function closeEdit() { document.body.classList.remove('editing'); }
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab); });
+      closeEdit(); fit();
+    });
+  });
+  document.getElementById('editfab').addEventListener('click', function () { document.body.classList.add('editing'); });
+  document.getElementById('backdrop').addEventListener('click', closeEdit);
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeEdit); });
+  function headerVar() { document.documentElement.style.setProperty('--hh', document.querySelector('.top').offsetHeight + 'px'); }
+  window.addEventListener('resize', headerVar); headerVar();
 
   document.querySelectorAll('[data-reset]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -658,7 +678,8 @@
 
 
   /* ---------- 시작 ---------- */
-  renderForm(document.getElementById('form-all'), FORM, 'all');
+  renderForm(document.getElementById('form-card'), CARD_FORM, 'card');
+  renderForm(document.getElementById('form-intro'), INTRO_FORM, 'intro');
   syncInputs();
   render();
 })();
