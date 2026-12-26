@@ -63,6 +63,10 @@
     cutoutRight: { label: '좌우 위치', type: 'range', min: -40, max: 40, step: 1, def: -4, unit: '%' },
     cutoutTop: { label: '상하 위치', type: 'range', min: -10, max: 40, step: 1, def: 9, unit: '%' },
     cutoutH: { label: '크기 (높이)', type: 'range', min: 40, max: 130, step: 1, def: 90, unit: '%' },
+    likeX: { label: '♥ LIKE 좌우', type: 'range', min: 0, max: 78, step: 0.5, def: 30.3, unit: '%' },
+    likeY: { label: '♥ LIKE 상하', type: 'range', min: 0, max: 90, step: 0.5, def: 10, unit: '%' },
+    hateX: { label: '✕ HATE 좌우', type: 'range', min: 0, max: 73, step: 0.5, def: 4.7, unit: '%' },
+    hateY: { label: '✕ HATE 상하', type: 'range', min: 0, max: 90, step: 0.5, def: 58, unit: '%' },
     topLeft: { label: '왼쪽 위 작은 글씨', type: 'textarea', def: 'THE ACCORD\nPERSONNEL FILE', ph: 'THE ACCORD\nPERSONNEL FILE', small: true },
     nick1: { label: '별명 첫 줄', ph: '흰 글씨 큰 별명' },
     nick2: { label: '별명 둘째 줄', ph: '종이 띠 위 별명' },
@@ -82,7 +86,7 @@
     'idNo', 'unit', 'abilityDetail', 'theme',
     ['big', '② 소개글 전용'],
     ['h', '위: 콜라주'], 'cutout', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
-    'topLeft', ['row', 'nick1', 'nick2'], 'nickStrike', 'like', 'hate', 'quote',
+    'topLeft', ['row', 'nick1', 'nick2'], 'nickStrike', 'like', ['row', 'likeX', 'likeY'], 'hate', ['row', 'hateX', 'hateY'], 'quote',
     ['h', '00 · DATA'], 'affil', 'affilSub', 'abilityType',
     ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'keywords',
     ['h', '02 · 과거/비밀설정'], 'secret',
@@ -393,8 +397,8 @@
 ' </div>\n' +
 ' <div class="sc ck" style="left:5.1%;top:48%;transform:rotate(-3deg);font-weight:800;font-size:11px"><span style="text-decoration:line-through;opacity:.6">' + P(pm, 'nickStrike', '취소선 별명') + '</span></div>\n' +
 ' <div class="tp" style="left:13%;top:46%;transform:rotate(8deg)"></div>\n\n' +
-' <div class="sc dk cp" style="left:4.7%;top:58%;transform:rotate(-4deg);width:27.4%"><b>✕ HATE</b><br>' + P(pm, 'hate', '싫어하는 것') + '</div>\n' +
-' <div class="sc ck" style="left:30.3%;top:10%;transform:rotate(5deg);width:22.3%"><b class="cb">♥ LIKE</b><br>' + P(pm, 'like', '좋아하는 것') + '</div>\n\n' +
+' <div class="sc dk cp" style="left:' + num('hateX') + '%;top:' + num('hateY') + '%;transform:rotate(-4deg);width:27.4%"><b>✕ HATE</b><br>' + P(pm, 'hate', '싫어하는 것') + '</div>\n' +
+' <div class="sc ck" style="left:' + num('likeX') + '%;top:' + num('likeY') + '%;transform:rotate(5deg);width:22.3%"><b class="cb">♥ LIKE</b><br>' + P(pm, 'like', '좋아하는 것') + '</div>\n\n' +
 ' <div class="qt cp">' + P(pm, 'quote', '"대표 대사"', emph) + '</div>\n\n' +
 ' <div class="nm">' + letters(pm) + '</div>\n\n' +
 ' <div class="tr"></div>\n' +
