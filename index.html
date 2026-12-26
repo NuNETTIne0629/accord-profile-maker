@@ -9,31 +9,28 @@
 <body>
 <header class="top">
   <div class="brand"><b>THE ACCORD</b><span>PROFILE MAKER</span></div>
-  <nav class="tabs">
-    <button class="tab on" data-tab="card">인물 카드</button>
-    <button class="tab" data-tab="intro">소개글</button>
-  </nav>
+  <div class="actions">
+    <button type="button" class="btn pri" id="save-both">둘 다 이미지로 저장</button>
+    <button type="button" class="btn" data-reset>전체 초기화</button>
+  </div>
 </header>
 
-<p class="notice">입력한 내용과 사진은 이 브라우저 안에만 있어요. 어디에도 업로드되지 않아요. 공통 항목(이름, 소속, 나이 등)은 두 탭에 같이 반영돼요.</p>
+<p class="notice">왼쪽에 한 번 입력하면 오른쪽 <b>인사표</b>와 <b>소개글</b>이 같이 만들어져요. 각각 따로 이미지로 저장할 수 있어요. 입력한 내용과 사진은 이 브라우저 안에만 있고 어디에도 업로드되지 않아요.</p>
 
-<main>
-  <section class="panel on" id="tab-card">
-    <form class="form" id="form-card" autocomplete="off"></form>
-    <div class="side">
+<main class="panel">
+  <form class="form" id="form-all" autocomplete="off"></form>
+  <div class="side" id="pv-top">
+    <section class="pv">
+      <div class="pvh"><b>① 인사표</b><span>인원 기록 보관소 상세페이지 형식</span></div>
       <div class="actions">
-        <button type="button" class="btn pri" data-save="card">이미지로 저장</button>
-        <button type="button" class="btn" data-reset>전체 초기화</button>
+        <button type="button" class="btn pri" data-save="card">인사표 이미지 저장</button>
       </div>
       <div class="stage" id="stage-card"><div class="scaler"><div id="out-card"></div></div></div>
-    </div>
-  </section>
-
-  <section class="panel" id="tab-intro">
-    <form class="form" id="form-intro" autocomplete="off"></form>
-    <div class="side">
+    </section>
+    <section class="pv">
+      <div class="pvh"><b>② 소개글</b><span>콜라주 소개글 (HTML)</span></div>
       <div class="actions">
-        <button type="button" class="btn pri" data-save="intro">이미지로 저장</button>
+        <button type="button" class="btn pri" data-save="intro">소개글 이미지 저장</button>
         <button type="button" class="btn" id="copy-html">HTML 코드 복사</button>
         <label class="chk"><input type="checkbox" id="open-secret"> 비밀설정 펼쳐서 저장</label>
       </div>
@@ -42,20 +39,18 @@
         <summary>HTML 코드 보기</summary>
         <textarea id="code" readonly spellcheck="false"></textarea>
       </details>
-    </div>
-  </section>
+    </section>
+  </div>
 </main>
 
 <div class="modal" id="modal" hidden>
   <div class="box">
-    <p class="mhint">이미지가 저장되지 않으면 이미지를 길게 누르거나 우클릭해서 저장하세요.</p>
-    <img id="modal-img" alt="저장된 이미지">
-    <div class="actions">
-      <a class="btn pri" id="modal-dl" download>다운로드</a>
-      <button type="button" class="btn" id="modal-close">닫기</button>
-    </div>
+    <p class="mhint">자동으로 저장되지 않으면 이미지를 길게 누르거나 우클릭해서 저장하세요.</p>
+    <div id="modal-list" class="mlist"></div>
+    <div class="actions"><button type="button" class="btn" id="modal-close">닫기</button></div>
   </div>
 </div>
+<a class="jump" href="#pv-top">미리보기 ↓</a>
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/html-to-image.js"></script>

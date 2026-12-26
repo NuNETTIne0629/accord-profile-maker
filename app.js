@@ -73,47 +73,40 @@
     playlist: { label: '플레이리스트', type: 'textarea', ph: '가수 - 곡 제목 | https://youtu.be/...\n가수 - 곡 제목 | https://youtu.be/...', help: '한 줄에 한 곡, "제목 | 링크" 형식. 최대 6곡.' }
   };
 
-  var CARD_FORM = [
-    ['h', '사진'], 'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
-    ['h', '기본 정보'], 'faction', 'idNo', 'nameEn', ['row', 'rank', 'role'], 'unit',
-    ['row4', 'gender', 'age', 'height', 'nation'],
-    ['h', '이능력'], 'abilityGrade', 'abilityName', 'abilityDesc', 'abilityDetail',
-    ['h', '기록'], 'personality',
-    ['h', '표시'], 'theme'
-  ];
-  var INTRO_FORM = [
+  var FORM = [
+    ['big', '공통 정보 (인사표 · 소개글 같이 들어가요)'],
+    'faction', 'nameEn', ['row', 'rank', 'role'],
+    ['row4', 'gender', 'age', 'height', 'weight'], 'nation',
+    'abilityGrade', 'abilityName', 'abilityDesc', 'personality',
+    ['big', '① 인사표 전용'],
+    'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
+    'idNo', 'unit', 'abilityDetail', 'theme',
+    ['big', '② 소개글 전용'],
     ['h', '위: 콜라주'], 'cutout', 'cutoutUrl', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
-    'topLeft', 'faction', 'rank', 'role',
-    ['row', 'nick1', 'nick2'], 'nickStrike', 'like', 'hate', 'quote', 'nameEn',
-    ['h', '00 · DATA'], ['row4', 'age', 'gender', 'height', 'weight'], 'affil', 'affilSub',
-    ['row', 'abilityName', 'abilityGrade'], 'abilityType', 'abilityDesc',
-    ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'personality', 'keywords',
+    'topLeft', ['row', 'nick1', 'nick2'], 'nickStrike', 'like', 'hate', 'quote',
+    ['h', '00 · DATA'], 'affil', 'affilSub', 'abilityType',
+    ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'keywords',
     ['h', '02 · 과거/비밀설정'], 'secret',
     ['h', '03 · SUB NPC  ·  04 · PLAYLIST'], 'npcUrl', 'playlist',
     ['h', '맨 아래'], 'motto'
   ];
 
   // 진영에 따라 숨기는 칸
-  function hidden(k, form) {
+  function hidden(k) {
     var f = fac();
-    if (form === 'card') {
-      if (k === 'rank' || k === 'role') return !f.rows.some(function (r) { return r[0] === k; });
-      if (k === 'unit') return !f.unit;
-    } else if (form === 'intro') {
-      if (k === 'rank' || k === 'role') return f.introKey !== k;
-    }
+    if (k === 'rank' || k === 'role') return !f.rows.some(function (r) { return r[0] === k; }) && f.introKey !== k;
+    if (k === 'unit') return !f.unit;
     return false;
   }
-  function label(k, form) {
+  function label(k) {
     var f = fac();
-    if (form === 'card') {
-      var r = f.rows.filter(function (r) { return r[0] === k; })[0];
-      if (r) return r[1];
-    } else if (form === 'intro') {
-      if (k === f.introKey) return f.introLabel + ' (오른쪽 위 둘째 줄)';
-      if (k === 'nameEn') return '이름 스티커 (영문 콜사인)';
-    }
-    return F[k].label;
+    var r = f.rows.filter(function (r) { return r[0] === k; })[0];
+    var l = r ? r[1] : F[k].label;
+    if (k === 'nameEn') l += ' (소개글 이름 스티커)';
+    if (k === f.introKey) l += ' · 소개글 오른쪽 위';
+    if (k === 'weight') l += ' (소개글)';
+    if (k === 'nation') l += ' (인사표)';
+    return l;
   }
 
   /* ---------- 상태 ---------- */
@@ -459,7 +452,7 @@
   /* ---------- 폼 ---------- */
   function fieldHtml(k, form) {
     var d = F[k], id = 'in-' + Math.random().toString(36).slice(2, 8);
-    var h = '<label class="fld" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><span data-lbl="' + k + '">' + esc(label(k, form)) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
+    var h = '<label class="fld" for="' + id + '" data-wrap="' + k + '"><span data-lbl="' + k + '">' + esc(label(k)) + (d.type === 'range' ? ' <em data-rv="' + k + '"></em>' : '') + '</span>';
     if (d.type === 'select') {
       h += '<select id="' + id + '" data-k="' + k + '">' + d.opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     } else if (d.type === 'textarea') {
@@ -469,7 +462,7 @@
     } else if (d.type === 'file') {
       h += '<div class="imgrow"><input type="file" accept="image/*" id="' + id + '" data-k="' + k + '"><button type="button" class="x" data-clear="' + k + '">지우기</button></div>';
     } else if (d.type === 'check') {
-      h = '<label class="fld chk" for="' + id + '" data-wrap="' + k + '" data-form="' + form + '"><input type="checkbox" id="' + id + '" data-k="' + k + '"> <span>' + esc(d.label) + '</span>';
+      h = '<label class="fld chk" for="' + id + '" data-wrap="' + k + '"><input type="checkbox" id="' + id + '" data-k="' + k + '"> <span>' + esc(d.label) + '</span>';
     } else {
       h += '<input type="' + (d.type === 'url' ? 'url' : 'text') + '" id="' + id + '" data-k="' + k + '" placeholder="' + esc(d.ph || '') + '">';
     }
@@ -480,6 +473,7 @@
     el.innerHTML = spec.map(function (it) {
       if (typeof it === 'string') return fieldHtml(it, form);
       if (it[0] === 'h') return '<div class="sec">' + esc(it[1]) + '</div>';
+      if (it[0] === 'big') return '<div class="sec big">' + esc(it[1]) + '</div>';
       return '<div class="' + it[0] + '">' + it.slice(1).map(function (k) { return fieldHtml(k, form); }).join('') + '</div>';
     }).join('');
   }
@@ -494,9 +488,9 @@
     });
     document.querySelectorAll('[data-rv]').forEach(function (e) { e.textContent = num(e.dataset.rv) + (F[e.dataset.rv].unit || ''); });
     document.querySelectorAll('[data-wrap]').forEach(function (w) {
-      var k = w.dataset.wrap, form = w.dataset.form;
-      w.hidden = hidden(k, form);
-      var l = w.querySelector('[data-lbl]'); if (l) l.textContent = label(k, form);
+      var k = w.dataset.wrap;
+      w.hidden = hidden(k);
+      var l = w.querySelector('[data-lbl]'); if (l) l.textContent = label(k);
     });
   }
 
@@ -560,7 +554,7 @@
     if (!k || inp.type !== 'file' || !inp.files[0]) return;
     readImage(inp.files[0], function (data) { state[k] = data; persist(); render(); });
   }
-  ['form-card', 'form-intro'].forEach(function (id) {
+  ['form-all'].forEach(function (id) {
     var f = document.getElementById(id);
     f.addEventListener('input', onInput);
     f.addEventListener('change', function (e) { if (e.target.type === 'file') onFile(e); else onInput(e); });
@@ -570,14 +564,6 @@
       if (!k) return;
       state[k] = ''; document.querySelectorAll('input[type=file][data-k="' + k + '"]').forEach(function (i) { i.value = ''; });
       persist(); render();
-    });
-  });
-
-  document.querySelectorAll('.tab').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab); });
-      fit();
     });
   });
 
@@ -597,14 +583,14 @@
     var t = document.getElementById('toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2200);
   }
-  var fontCSS = null;
-  function getFontCSS(node) {
-    if (fontCSS !== null) return Promise.resolve(fontCSS);
-    return htmlToImage.getFontEmbedCSS(node).then(function (c) { fontCSS = c; return c; }).catch(function () { fontCSS = ''; return ''; });
+  var fontCSS = {};
+  function getFontCSS(node, t) {
+    if (fontCSS[t] != null) return Promise.resolve(fontCSS[t]);
+    return htmlToImage.getFontEmbedCSS(node).then(function (c) { fontCSS[t] = c; return c; }).catch(function () { return ''; });
   }
   function fileName(t) {
-    var n = (val('nameEn') || 'accord').replace(/[\\/:*?"<>|\s]+/g, '_');
-    return n + (t === 'card' ? '_카드' : '_소개글') + '.png';
+    var n = val('nameEn').replace(/[^A-Za-z0-9_-]+/g, '') || 'accord';
+    return n + (t === 'card' ? '_card' : '_intro') + '.png';
   }
 
   function capture(t) {
@@ -623,7 +609,7 @@
     }));
     var opts;
     return ready.then(function () { return document.fonts ? document.fonts.ready : 0; })
-      .then(function () { return getFontCSS(node); })
+      .then(function () { return getFontCSS(node, t); })
       .then(function (css) {
         opts = { pixelRatio: 2, cacheBust: false, fontEmbedCSS: css, backgroundColor: t === 'card' ? null : '#EFEDE6' };
         return htmlToImage.toPng(node, opts);
@@ -634,24 +620,40 @@
       .finally(function () { host.remove(); });
   }
 
-  document.querySelectorAll('[data-save]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var t = b.dataset.save, label = b.textContent;
-      b.disabled = true; b.textContent = '만드는 중...';
-      capture(t).then(function (url) {
-        var a = document.getElementById('modal-dl');
-        a.href = url; a.download = fileName(t);
-        document.getElementById('modal-img').src = url;
-        document.getElementById('modal').hidden = false;
-        try { a.click(); } catch (e) {}
-      }).catch(function (err) {
-        console.error(err);
-        toast(t === 'intro' && !state.cutout && has('cutoutUrl')
-          ? '이미지 주소를 불러오지 못했어요. 누끼 이미지를 파일로 올려주세요.'
-          : '이미지를 만들지 못했어요. 다시 시도해 주세요.');
-      }).finally(function () { b.disabled = false; b.textContent = label; });
+  function showResults(list) {
+    var box = document.getElementById('modal-list');
+    box.innerHTML = '';
+    list.forEach(function (it) {
+      var d = document.createElement('div'); d.className = 'mitem';
+      var img = document.createElement('img'); img.src = it.url; img.alt = it.name;
+      var a = document.createElement('a'); a.className = 'btn pri'; a.href = it.url; a.download = it.name; a.textContent = it.label + ' 다운로드';
+      d.appendChild(img); d.appendChild(a); box.appendChild(d);
+      try { a.click(); } catch (e) {}
     });
+    document.getElementById('modal').hidden = false;
+  }
+  var LABELS = { card: '인사표', intro: '소개글' };
+  function toBlobUrl(dataUrl) {
+    return fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }).catch(function () { return dataUrl; });
+  }
+  function runSave(btn, types) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = '만드는 중...';
+    var out = [];
+    return types.reduce(function (p, t) {
+      return p.then(function () { return capture(t).then(toBlobUrl).then(function (url) { out.push({ url: url, name: fileName(t), label: LABELS[t] }); }); });
+    }, Promise.resolve()).then(function () { showResults(out); }).catch(function (err) {
+      console.error(err);
+      toast(!state.cutout && has('cutoutUrl')
+        ? '이미지 주소를 불러오지 못했어요. 누끼 이미지를 파일로 올려주세요.'
+        : '이미지를 만들지 못했어요. 다시 시도해 주세요.');
+      if (out.length) showResults(out);
+    }).finally(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  document.querySelectorAll('[data-save]').forEach(function (b) {
+    b.addEventListener('click', function () { runSave(b, [b.dataset.save]); });
   });
+  document.getElementById('save-both').addEventListener('click', function () { runSave(this, ['card', 'intro']); });
   document.getElementById('modal-close').addEventListener('click', function () { document.getElementById('modal').hidden = true; });
   document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') e.target.hidden = true; });
 
@@ -664,8 +666,7 @@
   });
 
   /* ---------- 시작 ---------- */
-  renderForm(document.getElementById('form-card'), CARD_FORM, 'card');
-  renderForm(document.getElementById('form-intro'), INTRO_FORM, 'intro');
+  renderForm(document.getElementById('form-all'), FORM, 'all');
   syncInputs();
   render();
 })();
