@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THE ACCORD · 프로필 메이커</title>
-<link rel="stylesheet" href="style.css">
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('errbox');
+  if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:13px/1.5 sans-serif;padding:10px 14px;white-space:pre-wrap'; document.documentElement.appendChild(b); }
+  b.textContent = '오류가 났어요. 새로고침해 보고, 계속되면 이 문구를 캡처해서 보내주세요.\n' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '');
+});
+</script>
+<link rel="stylesheet" href="style.css?v=202612261658">
 </head>
 <body>
 <header class="top">
@@ -60,7 +67,7 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="vendor/html-to-image.js"></script>
-<script src="app.js"></script>
+<script src="vendor/html-to-image.js?v=202612261658"></script>
+<script src="app.js?v=202612261658"></script>
 </body>
 </html>
