@@ -60,7 +60,6 @@
     photoZoom: { label: '확대', type: 'range', min: 100, max: 250, step: 1, def: 100, unit: '%' },
 
     cutout: { label: '누끼(배경 투명) 이미지', type: 'file', help: '배경을 지운 PNG. 이미지 저장에 쓰여요.' },
-    cutoutUrl: { label: '누끼 이미지 주소 (HTML 코드용)', type: 'url', ph: 'https://i.imgur.com/....png', help: 'HTML 코드에는 업로드한 파일이 들어갈 수 없어요. 코드를 쓸 거라면 이미지 호스팅 주소를 넣어주세요. 파일을 안 올리면 미리보기도 이 주소로 보여줘요.' },
     cutoutRight: { label: '좌우 위치', type: 'range', min: -40, max: 40, step: 1, def: -4, unit: '%' },
     cutoutTop: { label: '상하 위치', type: 'range', min: -10, max: 40, step: 1, def: 9, unit: '%' },
     cutoutH: { label: '크기 (높이)', type: 'range', min: 40, max: 130, step: 1, def: 90, unit: '%' },
@@ -82,7 +81,7 @@
     'photo', ['row', 'photoX', 'photoY'], 'photoZoom', 'dead',
     'idNo', 'unit', 'abilityDetail', 'theme',
     ['big', '② 소개글 전용'],
-    ['h', '위: 콜라주'], 'cutout', 'cutoutUrl', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
+    ['h', '위: 콜라주'], 'cutout', ['row', 'cutoutRight', 'cutoutTop'], 'cutoutH',
     'topLeft', ['row', 'nick1', 'nick2'], 'nickStrike', 'like', 'hate', 'quote',
     ['h', '00 · DATA'], 'affil', 'affilSub', 'abilityType',
     ['h', '01 · PERSONALITY'], 'summary1', 'summary1Indent', 'summary2', 'keywords',
@@ -342,7 +341,7 @@
     var pm = mode === 'code' ? 'code' : 'preview';
     var rightPos = 'right:' + num('cutoutRight') + '%;top:' + num('cutoutTop') + '%;height:' + num('cutoutH') + '%';
 
-    var imgSrc = mode === 'code' ? safeUrl(state.cutoutUrl) : (state.cutout || safeUrl(state.cutoutUrl));
+    var imgSrc = mode === 'code' ? safeUrl(state.cutoutUrl) : state.cutout;
     var cut;
     if (imgSrc) cut = '<img class="cut" src="' + esc(imgSrc) + '" alt="" style="' + rightPos + '"' + (mode === 'code' ? '' : ' crossorigin="anonymous"') + '>';
     else if (mode === 'code') cut = '<img class="cut" src="여기에_누끼_이미지_주소" alt="" style="' + rightPos + '">';
@@ -497,13 +496,11 @@
   /* ---------- 미리보기 ---------- */
   var outCard = document.getElementById('out-card');
   var outIntro = document.getElementById('out-intro');
-  var codeEl = document.getElementById('code');
   var INTRO_W = 720;
 
   function render() {
     outCard.innerHTML = buildCard('preview');
     outIntro.innerHTML = '<div id="intro-cap" style="width:' + INTRO_W + 'px;background:#EFEDE6">' + buildIntro('preview') + '</div>';
-    codeEl.value = buildIntro('code');
     fit();
   }
   var rt;
@@ -644,9 +641,7 @@
       return p.then(function () { return capture(t).then(toBlobUrl).then(function (url) { out.push({ url: url, name: fileName(t), label: LABELS[t] }); }); });
     }, Promise.resolve()).then(function () { showResults(out); }).catch(function (err) {
       console.error(err);
-      toast(!state.cutout && has('cutoutUrl')
-        ? '이미지 주소를 불러오지 못했어요. 누끼 이미지를 파일로 올려주세요.'
-        : '이미지를 만들지 못했어요. 다시 시도해 주세요.');
+      toast('이미지를 만들지 못했어요. 다시 시도해 주세요.');
       if (out.length) showResults(out);
     }).finally(function () { btn.disabled = false; btn.textContent = label; });
   }
@@ -657,13 +652,6 @@
   document.getElementById('modal-close').addEventListener('click', function () { document.getElementById('modal').hidden = true; });
   document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') e.target.hidden = true; });
 
-  document.getElementById('copy-html').addEventListener('click', function () {
-    var txt = buildIntro('code');
-    var done = function () { toast(state.cutout && !has('cutoutUrl') ? '복사했어요 · 누끼 이미지 주소를 꼭 넣어주세요' : 'HTML 코드를 복사했어요'); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback);
-    else fallback();
-    function fallback() { codeEl.value = txt; codeEl.closest('details').open = true; codeEl.focus(); codeEl.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('코드 칸에서 직접 복사해 주세요'); } }
-  });
 
   /* ---------- 시작 ---------- */
   renderForm(document.getElementById('form-all'), FORM, 'all');
